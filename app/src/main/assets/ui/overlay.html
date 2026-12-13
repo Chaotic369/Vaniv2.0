@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{
+--bg:rgba(255,255,255,.96);
+--on:#111827;
+--on2:#64748b;
+--ac:#18181b;
+--rad:20px;
+--orb:44px;
+--fs:13px;
+--mw:220px;
+--sh:0 10px 28px rgba(15,23,42,.16),0 2px 8px rgba(15,23,42,.08);
+}
+body.dark{
+--bg:rgba(12,13,16,.94);
+--on:#f2f4f8;
+--on2:#787e8a;
+--sh:0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{background:transparent;overflow:hidden;font:500 var(--fs)/1.34 "Inter",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;color:var(--on)}
+#pill{
+display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;
+border-radius:var(--rad);background:var(--bg);box-shadow:var(--sh);
+max-width:calc(var(--mw) + 64px);touch-action:none;
+}
+#pill.ring{box-shadow:var(--sh),0 0 0 1.5px var(--ac)}
+#orb{width:var(--orb);height:var(--orb);flex:none;display:block}
+#meta{display:flex;flex-direction:column;min-width:0;max-width:var(--mw);gap:1px}
+#hdr{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;letter-spacing:.07em;color:var(--on2)}
+#badge{padding:1px 5px;border-radius:999px;font-size:8.5px;background:rgba(127,127,127,.14);color:var(--on)}
+#badge.loc{background:rgba(22,163,74,.16);color:#15803d}
+#badge.cld{background:rgba(37,99,235,.16);color:#1d4ed8}
+#ms{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;font-variant-numeric:tabular-nums}
+#txt{font-size:var(--fs);color:var(--on);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pill.compact #meta{display:none}
+#pill.compact{padding:6px;border-radius:999px}
+</style></head><body>
+<div id="pill" class="compact">
+<canvas id="orb" width="96" height="96"></canvas>
+<div id="meta">
+<div id="hdr"><span>VANI</span><span id="badge">READY</span><span id="ms"></span></div>
+<div id="txt">Listening…</div>
+</div>
+</div>
+<script>
+const pill=document.getElementById('pill'),badge=document.getElementById('badge'),msEl=document.getElementById('ms'),txtEl=document.getElementById('txt');
+const cv=document.getElementById('orb'),ctx=cv.getContext('2d');
+let mode=0,lvl=0,acHex='#18181b',t=0,last=0,taps=0,tapT=0,dragging=false,sx=0,sy=0;
+const N=36,bx=new Float32Array(N),by=new Float32Array(N);
+​function hexRgb(h){h=String(h||'#18181b').replace('#','');return h.length===6?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]:[24,24,27]}
+function applyStyle(cfg){
+if(!cfg)return;
+if(typeof cfg==='string'){try{cfg=JSON.parse(cfg)}catch(e){return}}
+const bg=String(cfg.overlayBg||'#ffffff').replace('#','');
+const r=parseInt(bg.slice(0,2),16)||255,g=parseInt(bg.slice(2,4),16)||255,b=parseInt(bg.slice(4,6),16)||255;
+const dark=(r299+g587+b*114)/1000<=145;
+document.body.classList.toggle('dark',dark);
+const op=(cfg.overlayOpacity==null?96:cfg.overlayOpacity)/100;
+document.documentElement.style.setProperty('--bg','rgba('+r+','+g+','+b+','+op+')');
+document.documentElement.style.setProperty('--rad',(cfg.overlayRadius==null?20:cfg.overlayRadius)+'px');
+document.documentElement.style.setProperty('--orb',Math.round((cfg.overlayOrb||60)*0.72)+'px');
+document.documentElement.style.setProperty('--fs',Math.round((cfg.overlayText||14.5)*0.88)+'px');
+document.documentElement.style.setProperty('--mw',(cfg.overlayWidth||180)+'px');
+acHex=cfg.accent||'#18181b';
+document.documentElement.style.setProperty('--ac',acHex);
+pill.classList.toggle('ring',!!cfg.overlayOutline);
+}
+function setState(m,route,text,ms){
+mode=m|0;
+if(route){
+badge.textContent=route;
+badge.className=route==='LOCAL'?'loc':(route==='G4 LIVE'?'cld':'');
+}
+if(ms!=null&&ms>0)msEl.textContent=(ms<10?ms.toFixed(1):Math.round(ms))+'ms';
+if(text){txtEl.textContent=text;pill.classList.remove('compact')}
+else if(mode===0){pill.classList.add('compact')}
+}
+function setLevel(v){lvl=Math.max(0,Math.min(1,+v||0))}
+​function draw(now){
+const dt=last?Math.min(.05,(now-last)/1000):.016;last=now;t+=dt;
+ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,48,48);
+const dark=document.body.classList.contains('dark');
+const base=dark?[242,244,248]:[17,24,39],ac=hexRgb(acHex),act=mode>0?1:0;
+const cr=Math.round(base[0]+(ac[0]-base[0])act.7),cg=Math.round(base[1]+(ac[1]-base[1])act.7),cb=Math.round(base[2]+(ac[2]-base[2])act.7);
+const rOrb=18.5+lvl2.4;
+ctx.beginPath();ctx.arc(24,24,rOrb,0,6.283);ctx.strokeStyle='rgba('+cr+','+cg+','+cb+',.18)';ctx.lineWidth=1.1;ctx.stroke();
+const a1=t(.7+mode1.1);
+ctx.beginPath();ctx.arc(24,24,rOrb,a1,a1+1.25);ctx.strokeStyle='rgba('+ac[0]+','+ac[1]+','+ac[2]+',.85)';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.stroke();
+for(let i=0;i<N;i++){
+const a=(i/N)6.283;
+const r=12.5+Math.sin(a2+t2)(0.6+lvl2.4)+Math.cos(a3-t3.2)(0.4+act.9);
+bx[i]=24+Math.cos(a)r;by[i]=24+Math.sin(a)r;
+}
+ctx.beginPath();ctx.moveTo((bx[N-1]+bx[0]).5,(by[N-1]+by[0]).5);
+for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(bx[i],by[i],(bx[i]+bx[j]).5,(by[i]+by[j]).5)}
+ctx.closePath();ctx.fillStyle='rgb('+cr+','+cg+','+cb+')';ctx.fill();
+requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+​pill.addEventListener('pointerdown',e=>{
+dragging=false;sx=e.screenX;sy=e.screenY;
+try{pill.setPointerCapture(e.pointerId)}catch(x){}
+});
+pill.addEventListener('pointermove',e=>{
+const dx=e.screenX-sx,dy=e.screenY-sy;
+if(!dragging&&Math.hypot(dx,dy)>8)dragging=true;
+if(dragging&&window.OV){OV.dragBy(Math.round(dx),Math.round(dy));sx=e.screenX;sy=e.screenY}
+});
+pill.addEventListener('pointerup',()=>{
+if(dragging){dragging=false;return}
+const now=Date.now();
+taps=(now-tapT<=550)?taps+1:1;tapT=now;
+if(taps>=4){taps=0;if(window.OV)OV.openBlackout();return}
+if(window.OV)OV.toggleMic();
+});
+window.__ov={applyStyle,setState,setLevel};
+</script></body></html>
