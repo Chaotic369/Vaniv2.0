@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="app_name">Vani</string>
+<string name="accessibility_service_label">Vani 120Hz Automation</string>
+<string name="accessibility_service_description">Maintains the UiMap SparseArray node index and executes frame-aligned 120Hz taps, curves, and up to 10 simultaneous multi-finger gestures.</string>
+<string name="media_listener_label">Vani Media Controls</string>
+</resources>
